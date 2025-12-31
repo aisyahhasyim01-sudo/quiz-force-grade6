@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fun Science Quiz - Force</title>
+
+<style>
+    body {
+        font-family: "Comic Sans MS", "Arial Rounded MT Bold", Arial, sans-serif;
+        background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .quiz-container {
+        max-width: 720px;
+        margin: auto;
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        animation: pop 0.5s ease;
+    }
+
+    @keyframes pop {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    h1 {
+        text-align: center;
+        color: #ff6f61;
+        margin-bottom: 20px;
+    }
+
+    .question {
+        font-size: 20px;
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .options label {
+        display: block;
+        background: #f1f9ff;
+        border: 2px solid #d6ecff;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .options label:hover {
+        background: #ffeaa7;
+        transform: scale(1.02);
+    }
+
+    input[type="radio"] {
+        margin-right: 10px;
+        transform: scale(1.3);
+    }
+
+    button {
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        color: #2d3436;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 25px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 15px;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        transition: all 0.3s;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+    }
+
+    button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .feedback {
+        margin-top: 20px;
+        font-size: 18px;
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .feedback.correct {
+        background: #d4fcd4;
+        color: #1e8449;
+    }
+
+    .feedback.wrong {
+        background: #ffe0e0;
+        color: #c0392b;
+    }
+
+    .score {
+        margin-top: 15px;
+        font-size: 18px;
+        color: #6c5ce7;
+        font-weight: bold;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h1>🌟 Fun Science Quiz: FORCE 🌟</h1>
+
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+
+        <button id="submitBtn">Check Answer ✅</button>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="score" id="score"></div>
+
+        <button id="nextBtn" style="display:none;">Next Question 👉</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        question: "What happens when you push a box on the floor?",
+        options: [
+            "The box moves because a force is applied",
+            "The box moves without any force",
+            "The box changes weight",
+            "The box disappears"
+        ],
+        correct: 0,
+        explanation: "A push is a force. A force can make an object move."
+    },
+    {
+        question: "Which force pulls objects toward the Earth?",
+        options: ["Magnetic force", "Gravity", "Friction", "Wind force"],
+        correct: 1,
+        explanation: "Gravity pulls objects toward the Earth."
+    },
+    {
+        question: "What is weight?",
+        options: [
+            "The size of an object",
+            "The color of an object",
+            "The force of gravity acting on an object",
+            "The shape of an object"
+        ],
+        correct: 2,
+        explanation: "Weight is the force caused by gravity."
+    },
+    {
+        question: "If you kick a ball, what force are you using?",
+        options: ["Pull force", "Gravity", "Push force", "Magnetic force"],
+        correct: 2,
+        explanation: "Kicking is an example of a push force."
+    },
+    {
+        question: "Why does a stone fall when dropped?",
+        options: ["Wind", "Gravity", "Friction", "Light"],
+        correct: 1,
+        explanation: "Gravity pulls objects down."
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const feedbackEl = document.getElementById("feedback");
+const scoreEl = document.getElementById("score");
+const submitBtn = document.getElementById("submitBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion() {
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    submitBtn.disabled = false;
+    nextBtn.style.display = "none";
+
+    const q = quizData[currentQuestion];
+    questionEl.textContent = `Question ${currentQuestion + 1}: ${q.question}`;
+    optionsEl.innerHTML = "";
+
+    q.options.forEach((option, index) => {
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="option" value="${index}"> ${option}`;
+        optionsEl.appendChild(label);
+    });
+
+    scoreEl.textContent = `⭐ Score: ${score}/${quizData.length}`;
+}
+
+submitBtn.onclick = () => {
+    const selected = document.querySelector('input[name="option"]:checked');
+    if (!selected) return;
+
+    submitBtn.disabled = true;
+    const answer = parseInt(selected.value);
+
+    if (answer === quizData[currentQuestion].correct) {
+        score++;
+        feedbackEl.classList.add("correct");
+        feedbackEl.textContent = "🎉 Correct! Great job! " + quizData[currentQuestion].explanation;
+    } else {
+        feedbackEl.classList.add("wrong");
+        feedbackEl.textContent = "❌ Oops! " + quizData[currentQuestion].explanation;
+    }
+
+    scoreEl.textContent = `⭐ Score: ${score}/${quizData.length}`;
+    nextBtn.style.display = "inline-block";
+};
+
+nextBtn.onclick = () => {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+    } else {
+        document.getElementById("quiz").innerHTML = `
+            <h2 style="color:#ff6f61;">🎉 Quiz Finished! 🎉</h2>
+            <p style="font-size:20px;">Your Score: <strong>${score}/${quizData.length}</strong></p>
+            <p style="font-size:20px;">Percentage: <strong>${Math.round(score/quizData.length*100)}%</strong></p>
+            <button onclick="location.reload()">🔄 Play Again</button>
+        `;
+    }
+};
+
+loadQuestion();
+</script>
+
+</body>
+</html>
